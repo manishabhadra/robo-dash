@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBOINSPECT AI Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #17243b
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 235px;
+            background: #101d35;
+            color: white;
+            padding: 25px 16px;
+            flex-shrink: 0
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #60a5fa
+        }
+
+        .logo span {
+            color: white
+        }
+
+        .tagline {
+            font-size: 10px;
+            color: #aab8cc;
+            margin: 10px 0 35px
+        }
+
+        .menu a {
+            display: block;
+            padding: 14px;
+            margin: 7px 0;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #263c60;
+            color: white
+        }
+
+        .main {
+            flex: 1;
+            padding: 25px;
+            min-width: 0
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px
+        }
+
+        header h1 {
+            font-size: 25px
+        }
+
+        header p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 7px
+        }
+
+        .demo {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 11px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 22px
+        }
+
+        .card,
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #152b4d0d
+        }
+
+        .card h4 {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 15px
+        }
+
+        .card h2 {
+            font-size: 29px;
+            margin-bottom: 8px
+        }
+
+        .card small {
+            color: #64748b
+        }
+
+        .green {
+            color: #16a34a
+        }
+
+        .orange {
+            color: #d97706
+        }
+
+        .red {
+            color: #dc2626
+        }
+
+        .blue {
+            color: #2563eb
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px
+        }
+
+        .panel h3 {
+            font-size: 17px;
+            margin-bottom: 18px
+        }
+
+        .chart {
+            height: 260px;
+            position: relative
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 12px
+        }
+
+        .livebox {
+            background: #f1f5f9;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center
+        }
+
+        .cap {
+            font-size: 75px
+        }
+
+        .result {
+            padding: 16px;
+            border-radius: 9px;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 20px
+        }
+
+        .goodbg {
+            background: #dcfce7;
+            color: #15803d
+        }
+
+        .scratchbg {
+            background: #fef3c7;
+            color: #b45309
+        }
+
+        .crackbg {
+            background: #fee2e2;
+            color: #b91c1c
+        }
+
+        .details {
+            font-size: 14px;
+            line-height: 2.1
+        }
+
+        button {
+            border: 0;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white
+        }
+
+        .danger {
+            background: #dc2626;
+            color: white
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155
+        }
+
+        button:hover {
+            opacity: .85
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px
+        }
+
+        input,
+        select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px
+        }
+
+        .tablewrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold
+        }
+
+        .badge.good {
+            background: #dcfce7;
+            color: #15803d
+        }
+
+        .badge.scratch {
+            background: #fef3c7;
+            color: #b45309
+        }
+
+        .badge.crack {
+            background: #fee2e2;
+            color: #b91c1c
+        }
+
+        .hardware {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px
+        }
+
+        .device {
+            background: #f8fafc;
+            padding: 17px;
+            border-radius: 9px;
+            font-size: 14px;
+            line-height: 2
+        }
+
+        .status {
+            color: #d97706;
+            font-weight: bold
+        }
+
+        .bins {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 18px
+        }
+
+        .bin {
+            text-align: center;
+            padding: 20px;
+            border-radius: 9px;
+            font-weight: bold
+        }
+
+        .bin h2 {
+            font-size: 29px;
+            margin-bottom: 8px
+        }
+
+        .goodbin {
+            background: #dcfce7;
+            color: #15803d
+        }
+
+        .scratchbin {
+            background: #fef3c7;
+            color: #b45309
+        }
+
+        .crackbin {
+            background: #fee2e2;
+            color: #b91c1c
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 12px
+        }
+
+        @media(max-width:1100px) {
+            .cards {
+                grid-template-columns: repeat(3, 1fr)
+            }
+        }
+
+        @media(max-width:750px) {
+            .app {
+                display: block
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px
+            }
+
+            .menu {
+                display: flex;
+                overflow-x: auto
+            }
+
+            .menu a {
+                white-space: nowrap
+            }
+
+            .main {
+                padding: 14px
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .row {
+                grid-template-columns: 1fr
+            }
+
+            .hardware {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(max-width:420px) {
+
+            .cards,
+            .hardware {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="logo">⚙ ROBO<span>INSPECT AI</span></div>
+            <div class="tagline">SMART QUALITY INSPECTION SYSTEM</div>
+            <nav class="menu">
+                <a class="active" href="#dashboard">▦ Dashboard</a>
+                <a href="#live">◉ Live Inspection</a>
+                <a href="#history">▤ Inspection History</a>
+                <a href="#hardware">⚙ Hardware Status</a>
+                <a href="#analytics">▥ Analytics</a>
+            </nav>
+        </aside>
+
+        <main class="main">
+
+            <header id="dashboard">
+                <div>
+                    <h1>ROBOINSPECT AI DASHBOARD</h1>
+                    <p>AI-Powered Bottle Cap Quality Inspection & Smart Sorting System</p>
+                    <p id="clock"></p>
+                </div>
+                <div class="demo">● DEMO MODE</div>
+            </header>
+
+            <section class="cards">
+                <div class="card">
+                    <h4>TOTAL CAPS INSPECTED</h4>
+                    <h2 class="blue" id="total">0</h2><small>Total products</small>
+                </div>
+                <div class="card">
+                    <h4>GOOD CAPS</h4>
+                    <h2 class="green" id="good">0</h2><small id="goodP">0%</small>
+                </div>
+                <div class="card">
+                    <h4>SCRATCH CAPS</h4>
+                    <h2 class="orange" id="scratch">0</h2><small id="scratchP">0%</small>
+                </div>
+                <div class="card">
+                    <h4>CRACK CAPS</h4>
+                    <h2 class="red" id="crack">0</h2><small id="crackP">0%</small>
+                </div>
+                <div class="card">
+                    <h4>QUALITY RATE</h4>
+                    <h2 class="green" id="quality">0%</h2><small>Good quality rate</small>
+                </div>
+            </section>
+
+            <section class="row" id="analytics">
+                <div class="panel">
+                    <h3>Quality Distribution</h3>
+                    <div class="chart"><canvas id="pie"></canvas></div>
+                    <div class="legend"><span class="green">● Good</span><span class="orange">● Scratch</span><span
+                            class="red">● Crack</span></div>
+                </div>
+                <div class="panel">
+                    <h3>Product Comparison</h3>
+                    <div class="chart"><canvas id="bar"></canvas></div>
+                </div>
+            </section>
+
+            <section class="row" id="live">
+                <div class="panel">
+                    <h3>◉ LIVE AI INSPECTION</h3>
+                    <div class="livebox">
+                        <div class="cap">🔵</div>
+                        <p style="color:#64748b">Latest Bottle Cap – Demo Preview</p>
+                    </div>
+                    <div class="result goodbg" id="result">✓ GOOD QUALITY</div>
+                    <div class="details">
+                        <p>Inspection ID: <b id="liveID">CAP004</b></p>
+                        <p>Classification: <b id="liveClass">GOOD</b></p>
+                        <p>Confidence: <b id="confidence">96%</b></p>
+                        <p>Date & Time: <b id="liveTime">--</b></p>
+                    </div>
+                    <button class="primary" onclick="addInspection()">+ New Inspection</button>
+                </div>
+
+                <div class="panel">
+                    <h3>Performance Summary</h3>
+                    <div class="details">
+                        <p>Total Products: <b id="stotal">0</b></p>
+                        <p>Good Products: <b class="green" id="sgood">0</b></p>
+                        <p>Defective Products: <b class="red" id="defective">0</b></p>
+                        <p>Scratch Defects: <b id="sscratch">0</b></p>
+                        <p>Crack Defects: <b id="scrack">0</b></p>
+                        <p>Quality Rate: <b class="green" id="squality">0%</b></p>
+                    </div>
+                    <hr style="margin:18px 0;border:0;border-top:1px solid #e2e8f0">
+                    <h3>AI System Information</h3>
+                    <div class="details">
+                        <p>AI Model: MobileNetV2</p>
+                        <p>Image Processing: OpenCV</p>
+                        <p>Controller: Arduino Uno</p>
+                        <p>Inspection: AI Classification</p>
+                        <p>Sorting: Three Separate Bins</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" id="history" style="margin-bottom:20px">
+                <h3>Recent Inspection History</h3>
+                <div class="filters">
+                    <input id="search" placeholder="Search ID..." oninput="render()">
+                    <select id="filter" onchange="render()">
+                        <option value="ALL">All Results</option>
+                        <option>GOOD</option>
+                        <option>SCRATCH</option>
+                        <option>CRACK</option>
+                    </select>
+                    <button class="primary" onclick="exportCSV()">⬇ Export CSV</button>
+                </div>
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Inspection ID</th>
+                                <th>Product</th>
+                                <th>AI Result</th>
+                                <th>Confidence</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="hardware">
+                <h3>⚙ Hardware Monitoring</h3>
+                <p style="font-size:12px;color:#d97706;margin-bottom:15px">Demo status – Hardware is not connected.</p>
+                <div class="hardware">
+                    <div class="device">Arduino Uno<br><span class="status">● Demo Mode</span></div>
+                    <div class="device">Webcam<br><span class="status">● Demo Mode</span></div>
+                    <div class="device">IR Sensor<br><span class="status">● Demo Mode</span></div>
+                    <div class="device">Conveyor Motor<br><span class="status">● Demo Mode</span></div>
+                    <div class="device">Servo Motor<br><span class="status">● Demo Mode</span></div>
+                    <div class="device">Database<br><span class="status">● Demo Mode</span></div>
+                </div>
+
+                <h3 style="margin-top:25px">Sorting Bin Status</h3>
+                <div class="bins">
+                    <div class="bin goodbin">
+                        <h2 id="gbin">0</h2>GOOD BIN
+                    </div>
+                    <div class="bin scratchbin">
+                        <h2 id="sbin">0</h2>SCRATCH BIN
+                    </div>
+                    <div class="bin crackbin">
+                        <h2 id="cbin">0</h2>CRACK BIN
+                    </div>
+                </div>
+            </section>
+
+            <div class="actions">
+                <button class="danger" onclick="resetData()">Reset Statistics</button>
+                <button class="secondary" onclick="addInspection()">Add Demo Inspection</button>
+            </div>
+
+            <footer>
+                ROBOINSPECT AI<br>INSPECT → SORT → STORE → SELL<br>Smart AI-Based Bottle Cap Quality Inspection System
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        let records = [
+            { id: "CAP001", result: "GOOD", confidence: 98, time: new Date(Date.now() - 3600000) },
+            { id: "CAP002", result: "SCRATCH", confidence: 95, time: new Date(Date.now() - 3000000) },
+            { id: "CAP003", result: "CRACK", confidence: 97, time: new Date(Date.now() - 2400000) },
+            { id: "CAP004", result: "GOOD", confidence: 96, time: new Date() }
+        ];
+
+        let pieChart, barChart;
+
+        function stats() {
+            let total = records.length;
+            let good = records.filter(r => r.result === "GOOD").length;
+            let scratch = records.filter(r => r.result === "SCRATCH").length;
+            let crack = records.filter(r => r.result === "CRACK").length;
+            let pct = n => total ? (n / total * 100).toFixed(1) : "0.0";
+            return { total, good, scratch, crack, gp: pct(good), sp: pct(scratch), cp: pct(crack) };
+        }
+
+        function dateText(d) { return new Date(d).toLocaleString() }
+
+        function initCharts() {
+            pieChart = new Chart(document.getElementById("pie"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Good", "Scratch", "Crack"], datasets: [{
+                        data: [0, 0, 0], backgroundColor: ["#16a34a", "#f59e0b", "#dc2626"], borderWidth: 2
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+            });
+
+            barChart = new Chart(document.getElementById("bar"), {
+                type: "bar",
+                data: {
+                    labels: ["Good", "Scratch", "Crack"], datasets: [{
+                        label: "Caps", data: [0, 0, 0], backgroundColor: ["#16a34a", "#f59e0b", "#dc2626"], borderRadius: 7
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+        }
+
+        function update() {
+            let s = stats();
+            document.getElementById("total").textContent = s.total;
+            document.getElementById("good").textContent = s.good;
+            document.getElementById("scratch").textContent = s.scratch;
+            document.getElementById("crack").textContent = s.crack;
+            document.getElementById("goodP").textContent = s.gp + "% of total";
+            document.getElementById("scratchP").textContent = s.sp + "% of total";
+            document.getElementById("crackP").textContent = s.cp + "% of total";
+            document.getElementById("quality").textContent = s.gp + "%";
+
+            document.getElementById("stotal").textContent = s.total;
+            document.getElementById("sgood").textContent = s.good;
+            document.getElementById("sscratch").textContent = s.scratch;
+            document.getElementById("scrack").textContent = s.crack;
+            document.getElementById("defective").textContent = s.scratch + s.crack;
+            document.getElementById("squality").textContent = s.gp + "%";
+
+            document.getElementById("gbin").textContent = s.good;
+            document.getElementById("sbin").textContent = s.scratch;
+            document.getElementById("cbin").textContent = s.crack;
+
+            pieChart.data.datasets[0].data = [s.good, s.scratch, s.crack];
+            pieChart.update();
+            barChart.data.datasets[0].data = [s.good, s.scratch, s.crack];
+            barChart.update();
+            render();
+            latest();
+        }
+
+        function render() {
+            let q = document.getElementById("search").value.toLowerCase();
+            let f = document.getElementById("filter").value;
+            let list = [...records].reverse().filter(r =>
+                r.id.toLowerCase().includes(q) && (f === "ALL" || r.result === f)
+            );
+            document.getElementById("historyBody").innerHTML = list.length ? list.map(r => {
+                let c = r.result.toLowerCase();
+                return `<tr>
+<td><b>${r.id}</b></td><td>Bottle Cap</td>
+<td><span class="badge ${c}">${r.result}</span></td>
+<td>${r.confidence}%</td><td>${dateText(r.time)}</td>
+<td>${r.result === "GOOD" ? "Accepted" : "Rejected"}</td>
+</tr>`;
+            }).join("") : '<tr><td colspan="6">No records found</td></tr>';
+        }
+
+        function latest() {
+            let r = records[records.length - 1];
+            let result = document.getElementById("result");
+            if (!r) {
+                document.getElementById("liveID").textContent = "No records";
+                document.getElementById("liveClass").textContent = "--";
+                document.getElementById("confidence").textContent = "--";
+                document.getElementById("liveTime").textContent = "--";
+                result.textContent = "WAITING FOR INSPECTION";
+                result.className = "result";
+                return;
+            }
+            document.getElementById("liveID").textContent = r.id;
+            document.getElementById("liveClass").textContent = r.result;
+            document.getElementById("confidence").textContent = r.confidence + "%";
+            document.getElementById("liveTime").textContent = dateText(r.time);
+            result.className = "result " + (r.result === "GOOD" ? "goodbg" : r.result === "SCRATCH" ? "scratchbg" : "crackbg");
+            result.textContent = r.result === "GOOD" ? "✓ GOOD QUALITY" : r.result === "SCRATCH" ? "⚠ SCRATCH DETECTED" : "✕ CRACK DETECTED";
+        }
+
+        function addInspection() {
+            let choices = ["GOOD", "GOOD", "GOOD", "SCRATCH", "CRACK"];
+            let result = choices[Math.floor(Math.random() * choices.length)];
+            let next = records.reduce((m, r) => Math.max(m, Number(r.id.slice(3)) || 0), 0) + 1;
+            records.push({
+                id: "CAP" + String(next).padStart(3, "0"),
+                result,
+                confidence: Math.floor(Math.random() * 6) + 94,
+                time: new Date()
+            });
+            save(); update();
+        }
+
+        function save() {
+            try { localStorage.setItem("roboinspect_records", JSON.stringify(records)) } catch (e) { }
+        }
+
+        function load() {
+            try {
+                let stored = localStorage.getItem("roboinspect_records");
+                if (stored !== null) {
+                    let parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed)) {
+                        records = parsed.map(r => ({ ...r, time: new Date(r.time) }));
+                    }
+                }
+            } catch (e) { }
+        }
+
+        function resetData() {
+            if (confirm("Are you sure you want to reset all inspection records?")) {
+                records = []; save(); update();
+            }
+        }
+
+        function exportCSV() {
+            let rows = [["Inspection ID", "Product", "Result", "Confidence", "Date & Time", "Status"]];
+            records.forEach(r => rows.push([
+                r.id, "Bottle Cap", r.result, r.confidence + "%", dateText(r.time),
+                r.result === "GOOD" ? "Accepted" : "Rejected"
+            ]));
+            let csv = rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+            let blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement("a"); a.href = url;
+            a.download = "RoboInspect_Records.csv"; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clock() {
+            document.getElementById("clock").textContent = "Current Date & Time: " + new Date().toLocaleString();
+        }
+
+        load();
+        initCharts();
+        update();
+        clock();
+        setInterval(clock, 1000);
+    </script>
+</body>
+
+</html>
